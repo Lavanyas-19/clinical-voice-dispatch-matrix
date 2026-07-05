@@ -1,0 +1,32 @@
+# Web Framework & Core
+fastapi>=0.115.0
+uvicorn>=0.31.0
+pydantic>=2.9.0
+python-dotenv==1.0.1
+python-multipart>=0.0.6
+sqlalchemy>=2.0.0
+
+# Database Drivers
+psycopg[binary]>=3.2.0
+neo4j==5.21.0
+
+# Audio & Speech Processing
+openai-whisper>=20240930
+torch>=2.4.0
+ollama>=0.0.11
+
+# Modern Data Science & ML Stack (Python 3.13 Compatible Wheels)
+numpy>=2.1.0
+pandas>=2.2.3
+scikit-learn>=1.5.2
+xgboost>=2.1.1
+catboost>=1.2.7
+joblib>=1.4.0
+
+# NLP, Explainability & Generative Core
+spacy>=3.8.2
+shap>=0.46.0
+google-genai>=1.0.0
+
+# HTTP Client
+httpx>=0.26.0
