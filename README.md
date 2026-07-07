@@ -37,23 +37,6 @@ The assigned nurse logs into their screen workspace room. They immediately see t
 
 ---
 
-## Strategic Advantages
-
-Implementing this architecture provides massive clinical, operational, and technical benefits over traditional software solutions:
-
-### 1. Elimination of Communication Latency
-In typical clinical workflows, structured care orders do not reach nursing staff until the physician has completed their full charting paperwork. By utilizing an automated, voice-driven pipeline, care objectives are generated and routed to the nursing dashboard in seconds, drastically decreasing the time it takes for a patient to receive their first round of critical medications or diagnostic imaging.
-
-### 2. Localized Data Security and Compliance
-Because the transcription pipeline utilizes a local deployment of OpenAI Whisper and an internal Ollama inference cluster, zero patient medical text or audio streams ever leave the hospital's local area network. This completely eliminates data privacy vulnerabilities associated with commercial cloud-hosted APIs, providing an incredibly secure environment.
-
-### 3. High Availability and System Resilience
-By replacing volatile, state-based temporary storage caches with a dedicated local SQLite database system, the platform ensures complete infrastructure resilience. If a clinical workstation accidentally reboots, loses network connectivity, or experiences a power surge, the entirety of the patient encounter logs and triage queues remain permanently locked to disk, instantly loading right back up on restart.
-
-### 4. Reduced Clinician Burnout
-By turning natural spoken language directly into actionable, structured check-lists and handoff notes, the platform minimizes the administrative typing workload. Doctors can focus entirely on patient assessment, while nurses receive clear, structured, and prioritized action logs with built-in progress tracking features.
-
----
 
 ## Technical Architecture and Workflow Ledger
 
@@ -69,27 +52,27 @@ By turning natural spoken language directly into actionable, structured check-li
 
 VOICE-TO-INSIGHT-PLATFORM/
 ├── apps/
-│   ├── api_gateway/          -- Backend orchestration routing endpoints
-│   ├── audio_processing/     -- Local Whisper pipeline execution scripts
-│   └── clinical_nlp/         -- LLM pipeline extractions and triage router
-│       ├── pipeline.py       -- Core logic parsing entity dictionaries 
-│       └── routes.py         -- Ingestion API route handlers
-├── config/                   -- Global server settings and initialization controls
+│   ├── api_gateway/        
+│   ├── audio_processing/     
+│   └── clinical_nlp/         
+│       ├── pipeline.py     
+│       └── routes.py       
+├── config/                  
 ├── data/
-│   └── platform_history.db   -- Permanent SQLite database registry file
-└── frontend/                 -- Next.js App Router Workspace
+│   └── platform_history.db  
+└── frontend/                 
     ├── src/
     │   ├── app/
-    │   │   ├── layout.tsx    -- Application root layout component wrapper
-    │   │   └── page.tsx      -- Top-level React state manager and database hydrator
+    │   │   ├── layout.tsx   
+    │   │   └── page.tsx      
     │   ├── components/
-    │   │   ├── AudioRecorder.tsx      -- Binary mic streaming component
-    │   │   ├── ClinicalDashboard.tsx  -- Physician intake portal view panel
-    │   │   ├── LeftSidebar.tsx        -- Persistent historical timeline list
-    │   │   └── NurseDashboard.tsx     -- Centralized triage verification panel
+    │   │   ├── AudioRecorder.tsx      
+    │   │   ├── ClinicalDashboard.tsx  
+    │   │   ├── LeftSidebar.tsx        
+    │   │   └── NurseDashboard.tsx   
     │   └── redux/
-    │       ├── clinicalSlice.ts       -- Unified clinical store slice
-    │       └── store.ts               -- Core Redux application state tree
+    │       ├── clinicalSlice.ts       
+    │       └── store.ts              
 
 ---
 
