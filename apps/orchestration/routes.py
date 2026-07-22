@@ -71,12 +71,11 @@ async def process_clinical_voice_stream(file: UploadFile = File(...)):
                 )
             """)
             
-            # Simple fallback parsers for historical indexing tracking
+            # Extract patient name from NLP-parsed demographics
             p_name = "Unknown Patient"
-            if "patient named" in transcribed_text.lower():
-                match = re.search(r"patient named ([A-Za-z0-9_]+)", transcribed_text, re.IGNORECASE)
-                if match:
-                    p_name = match.group(1)
+            demographics = complete_analysis_payload.get("structured_clinical_data", {}).get("demographics", "")
+            if demographics:
+                p_name = demographics.split(",")[0].strip() or "Unknown Patient"
 
             cursor.execute("""
                 INSERT INTO encounters (
@@ -133,9 +132,9 @@ def fetch_platform_history_logs():
         for row in rows:
             try:
                 triage_json = json.loads(row[2]) if row[2] else {}
-                predicted_tier = triage_json.get("predicted_tier", "Standard")
+                predicted_tier = triage_json.get("predicted_tier", "Urgent")
             except:
-                predicted_tier = "Standard"
+                predicted_tier = "Urgent"
 
             history_list.append({
                 "id": row[0],

@@ -9,8 +9,8 @@ class AudioProcessingPipeline:
         Using the 'tiny' model provides an ultra-lightweight footprint.
         """
         print("[AUDIO] Initializing local OpenAI Whisper engine...")
-        self.model = whisper.load_model("tiny")
-        print("[AUDIO] Local Whisper tiny model loaded successfully.")
+        self.model = whisper.load_model("base")
+        print("[AUDIO] Local Whisper base model loaded successfully.")
 
     async def transcribe_audio(self, file_path: str) -> str:
         """

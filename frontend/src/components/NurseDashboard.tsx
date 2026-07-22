@@ -67,9 +67,35 @@ export default function NurseDashboard({
     });
   };
 
-  const handleCopyNurseNoteAlert = (caseName: string) => {
-    alert(`📋 Clinical note for ${caseName} exported to system clipboard memory successfully!`);
-  };
+  // ✅ Your Updated Dynamic Clipboard Code
+const handleCopyNurseNoteAlert = (profile: NurseSessionData) => {
+  // 1. Compile the text formatting header and vitals
+  let noteText = `=== CLINICAL HANDOFF NOTE ===\n`;
+  noteText += `Patient Name: ${profile.name}\n`;
+  noteText += `Demographics: ${profile.age} yrs • ${profile.gender}\n`;
+  noteText += `Triage Tier: ${profile.tier} TRIAGE\n`;
+  noteText += `Vitals: ${profile.vitals.systolic}/${profile.vitals.diastolic} mmHg | ${profile.vitals.heartRate} BPM\n`;
+  noteText += `Timeline: ${profile.timeline}\n`;
+  noteText += `-----------------------------------\n`;
+  noteText += `DELEGATED DIRECTIVES PROGRESS:\n`;
+
+  // 2. Loop through directives to track Completed vs Pending items
+  profile.directives.forEach((directive, idx) => {
+    const status = directive.completed ? "[✓] COMPLETED" : "[ ] PENDING";
+    noteText += `${idx + 1}. ${directive.text} -> ${status}\n`;
+  });
+
+  noteText += `===================================`;
+
+  // 3. Write data straight into the native system clipboard
+  navigator.clipboard.writeText(noteText)
+    .then(() => {
+      alert(`📋 Full clinical handover note for ${profile.name} copied to clipboard!`);
+    })
+    .catch(err => {
+      console.error('Could not copy text: ', err);
+    });
+};
 
   return (
     <div className="flex h-screen w-screen bg-[#060b13] overflow-hidden text-slate-100">
@@ -139,7 +165,7 @@ export default function NurseDashboard({
               </p>
             </div>
           ) : (
-            localCases.map((profile, caseIdx) => (
+            localCases.slice(0, 1).map((profile, caseIdx) => (
               <div 
                 key={caseIdx} 
                 className="bg-[#09111c] border border-slate-800/80 rounded-xl p-5 shadow-xl hover:border-slate-700/50 transition-all duration-200"
@@ -160,7 +186,7 @@ export default function NurseDashboard({
                   
                   <div className="flex items-center gap-2">
                     <button 
-                      onClick={() => handleCopyNurseNoteAlert(profile.name)}
+                      onClick={() => handleCopyNurseNoteAlert(profile)}
                       className="text-[9px] uppercase font-mono font-bold border border-slate-700 bg-slate-800/40 text-slate-300 px-2 py-0.5 rounded hover:bg-slate-700/60 transition-all"
                     >
                       COPY NOTE

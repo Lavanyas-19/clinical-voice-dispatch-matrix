@@ -22,6 +22,7 @@ interface ClinicalDashboardProps {
   encounters: PastEncounter[];
   activeSession: PatientSessionData | null;
   onAddSession: (session: any) => void;
+  onSelectEncounter: (id: string) => void;
   onSwitchToNurse: () => void;
 }
 
@@ -29,6 +30,7 @@ export default function ClinicalDashboard({
   encounters,
   activeSession,
   onAddSession,
+  onSelectEncounter,
   onSwitchToNurse
 }: ClinicalDashboardProps) {
   const [recordingState, setRecordingState] = useState<'idle' | 'recording' | 'processing'>('idle');
@@ -169,14 +171,12 @@ const stream = await navigator.mediaDevices.getUserMedia({
       if (parts.length >= 3 && !finalGender) finalGender = parts[2].trim();
     }
 
-    // 4. Extract timelines and vitals metrics safely using exact backend matching names
-    const timelineVal = features.timeline || structuredData.timeline || findValueDeep(data, "timeline");
-    const sysVal = features.systolic_bp || findValueDeep(data, "systolic_bp") || findValueDeep(data, "systolic");
-    const diaVal = features.diastolic_bp || findValueDeep(data, "diastolic_bp") || findValueDeep(data, "diastolic");
-    
-    const textCheck = (data.raw_transcript || "").toLowerCase();
-    const hrVal = features.heart_rate || (textCheck.includes("180") ? 180 : 72);
-    const tempVal = features.body_temperature || (textCheck.includes("100") ? 100 : 98.6);
+    // 4. Extract vitals directly from backend extracted_features — no hardcoded guessing
+    const timelineVal = features.timeline || structuredData.timeline || "Onset duration unconfirmed";
+    const sysVal = features.systolic_bp || 120;
+    const diaVal = features.diastolic_bp || 80;
+    const hrVal  = features.heart_rate   || 72;
+    const tempVal = features.body_temperature || 98.6;
 
     // 🔥 THIS DEFINES 'parsedInsight' SO THE ERROR DISAPPEARS
     const parsedInsight: PatientSessionData = {
@@ -191,9 +191,9 @@ const stream = await navigator.mediaDevices.getUserMedia({
         heartRate: hrVal ? Number(hrVal) : 72,
         bodyTemperature: tempVal ? Number(tempVal) : 98.6,
       },
-      tier: String(triageLayer.predicted_tier || "Tier 3").toUpperCase().includes("TIER 2") ? "URGENT" : "STANDARD",
+      tier: String(triageLayer.predicted_tier || "STANDARD").toUpperCase().includes("URGENT") ? "URGENT" : "STANDARD",
       confidence: String(triageLayer.confidence_score || "0.85"),
-      allocatedUnit: data.assigned_nurse_tag || "Nurse 1 (General Triage)",
+      allocatedUnit: data.assigned_nurse_tag || data.clinical_insights_report?.assigned_department || "Nurse 1 (General Triage)",
       routingVector: data.routing_vector || "STANDARD CLINICAL FLOW",
       redFlags: Array.isArray(findValueDeep(data, "clinical_red_flags")) ? findValueDeep(data, "clinical_red_flags") : [],
       differentials: Array.isArray(findValueDeep(data, "differential_diagnoses")) ? findValueDeep(data, "differential_diagnoses") : ["Clinical Screening Complete"],
@@ -272,7 +272,7 @@ ${activeSession.directives.length > 0
     try {
       // Native browser api hook to copy text to system clipboard memory
       await navigator.clipboard.writeText(ehrNoteText.trim());
-      alert("📋 Structured EHR Note copied to clipboard! You can now paste it into Notepad.");
+      alert("📋 Structured EHR Note copied to clipboard! You can now paste it into EHR (Electronic Health Record) system.");
     } catch (err) {
       console.error("Failed to write data onto clipboard buffer:", err);
       alert("Clipboard Error: Unable to copy note automatically.");
@@ -283,7 +283,7 @@ ${activeSession.directives.length > 0
     <div className="flex h-screen w-screen bg-[#060b13] overflow-hidden text-slate-100">
       
       {/* LEFT SIDEBAR MATRIX LEDGER */}
-      <LeftSidebar encounters={encounters} />
+      <LeftSidebar encounters={encounters} onSelectEncounter={onSelectEncounter} />
 
       {/* PORTAL WORKSPACE MAIN WRAPPER */}
       <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6 custom-scrollbar">
@@ -534,15 +534,15 @@ ${activeSession.directives.length > 0
                     <div className="bg-slate-900/40 p-2 rounded border border-slate-800/40">
                       <span className="text-slate-500 block text-[10px] uppercase">Assigned Unit Core</span>
                       <span className="text-slate-200 font-bold">
-                        {(activeSession as any)?.assigned_nurse_tag || "📋 Nurse 1 (General Triage)"}
+                        📋 {(activeSession as any)?.allocatedUnit || (activeSession as any)?.clinical_insights_report?.assigned_department || "Nurse 1 (General Triage)"}
                       </span>
                     </div>
                     <div className="bg-slate-900/40 p-2 rounded border border-slate-800/40">
                       <span className="text-slate-500 block text-[10px] uppercase">Routing Trigger</span>
                       <span className="text-amber-400 font-bold">
                         {(activeSession as any)?.vitals?.bodyTemperature >= 100 
-                          ? "⚠️ Hyperthermia Protocol" 
-                          : "✅ Standard Baseline Sync"}
+                          ? "Hyperthermia Protocol" 
+                          : "Standard Baseline Sync"}
                       </span>
                     </div>
                   </div>
